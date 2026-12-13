@@ -1,0 +1,9 @@
+{
+  "name": "ludo-royale-websocket",
+  "version": "1.0.0",
+  "description": "Ludo Royale zero-dependency HTTP + WebSocket multiplayer server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

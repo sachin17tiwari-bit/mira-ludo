@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ludo Royale — Local, VS Computer & Online Multiplayer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+  </div>
+
+  <!-- Confetti Canvas for Victory -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand" id="brandBtn" title="Ludo Royale">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot green"></span>
+          <span class="dot yellow"></span>
+          <span class="dot blue"></span>
+        </div>
+        <div>
+          <h1 class="brand-title">LUDO <span class="accent-text">ROYALE</span></h1>
+          <p class="brand-sub" id="modeSubtitle">Classic Strategy Board Game</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="soundToggleBtn" class="icon-pill-btn" type="button" title="Toggle Sound">
+          <span id="soundIcon">🔊</span>
+          <span class="btn-text">Sound</span>
+        </button>
+        <button id="backendInfoBtn" class="icon-pill-btn" type="button" title="Backend Setup">
+          <span>🔌</span>
+          <span class="btn-text">Backend</span>
+        </button>
+        <button id="backToLobbyBtn" class="icon-pill-btn hidden" type="button">
+          <span>🏠</span>
+          <span class="btn-text">Lobby</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== LOBBY / HOME VIEW ==================== -->
+    <main id="lobbyView" class="lobby-view">
+      <section class="hero-banner">
+        <span class="pill-badge">⚡ 100% Pure HTML • CSS • JavaScript</span>
+        <h2>Play Classic Ludo<br /><span class="gradient-heading">Anytime, Anyone, Anywhere</span></h2>
+        <p>
+          Full 15×15 official rules with 3D dice physics, step-by-step pawn hopping, smart AI opponents, local pass-and-play, and real-time online rooms.
+        </p>
+
+        <div class="mode-cards">
+          <button class="mode-card" data-select-mode="computer" type="button">
+            <div class="mode-icon">🤖</div>
+            <div class="mode-body">
+              <h3>VS Computer</h3>
+              <p>Challenge smart AI bots with Easy or Pro tactical difficulty.</p>
+            </div>
+            <span class="mode-arrow">→</span>
+          </button>
+
+          <button class="mode-card" data-select-mode="local" type="button">
+            <div class="mode-icon">👥</div>
+            <div class="mode-body">
+              <h3>Local Multiplayer</h3>
+              <p>Pass & Play with 2–4 friends on the same device (or mix with AI).</p>
+            </div>
+            <span class="mode-arrow">→</span>
+          </button>
+
+          <button class="mode-card featured" data-select-mode="online" type="button">
+            <div class="mode-icon">🌐</div>
+            <div class="mode-body">
+              <h3>Online Multiplayer</h3>
+              <p>Create or join room codes with live sync, chat & multi-tab demo.</p>
+            </div>
+            <span class="mode-arrow">→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Setup Panel (Contextual for Local / Computer / Online) -->
+      <section id="setupPanel" class="setup-panel hidden">
+        <!-- Local & Computer Setup -->
+        <div id="offlineSetup" class="hidden">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker" id="offlineKicker">MATCH SETUP</span>
+              <h3 id="offlineTitle">Configure Players</h3>
+            </div>
+            <button class="ghost-btn" id="closeSetupBtn" type="button">✕ Back</button>
+          </div>
+
+          <div class="setup-controls-row">
+            <div class="control-block">
+              <label class="field-label">Players</label>
+              <div class="segmented-group" id="playerCountGroup">
+                <button type="button" class="seg-btn" data-count="2">2P</button>
+                <button type="button" class="seg-btn" data-count="3">3P</button>
+                <button type="button" class="seg-btn active" data-count="4">4P</button>
+              </div>
+            </div>
+
+            <div class="control-block" id="aiDifficultyBlock">
+              <label class="field-label">AI Difficulty</label>
+              <div class="segmented-group" id="aiDiffGroup">
+                <button type="button" class="seg-btn" data-diff="easy">Casual</button>
+                <button type="button" class="seg-btn active" data-diff="smart">Smart Pro</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-slots" id="playerSlots">
+            <!-- Dynamically populated for Red, Green, Yellow, Blue -->
+          </div>
+
+          <div class="rule-toggles">
+            <label class="toggle-chip">
+              <input type="checkbox" id="ruleThreeSixes" checked />
+              <span>Forfeit turn on 3 consecutive 6s</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="ruleAutoSingle" checked />
+              <span>Auto-move when only 1 token is legal</span>
+            </label>
+          </div>
+
+          <button id="startOfflineGameBtn" class="primary-cta" type="button">
+            🎲 Start Match
+          </button>
+        </div>
+
+        <!-- Online Setup -->
+        <div id="onlineSetup" class="hidden">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">REAL-TIME MULTIPLAYER</span>
+              <h3>Online Lobby</h3>
+            </div>
+            <button class="ghost-btn" id="closeOnlineBtn" type="button">✕ Back</button>
+          </div>
+
+          <div class="connection-banner" id="connectionBanner">
+            <span class="status-dot live" id="connStatusDot"></span>
+            <div class="conn-copy">
+              <strong id="connStatusTitle">Free P2P Online Mode (PeerJS)</strong>
+              <small id="connStatusDesc">Play across different phones/PCs for free! Host creates a room & shares the invite link.</small>
+            </div>
+            <button type="button" class="mini-link-btn" id="openBackendFromLobby">Mode</button>
+          </div>
+
+          <div id="onlineAuthForm">
+            <div class="form-row">
+              <label class="field-label" for="onlinePlayerName">Your Display Name</label>
+              <input type="text" id="onlinePlayerName" class="text-input" maxlength="16" placeholder="e.g. Aarav" value="Player 1" />
+            </div>
+
+            <div class="online-actions-grid">
+              <div class="online-action-box">
+                <h4>Create a Room</h4>
+                <p>Host a private table and share the 6-digit code.</p>
+                <div class="segmented-group compact" id="onlineCountGroup">
+                  <button type="button" class="seg-btn" data-ocount="2">2P</button>
+                  <button type="button" class="seg-btn" data-ocount="3">3P</button>
+                  <button type="button" class="seg-btn active" data-ocount="4">4P</button>
+                </div>
+                <button type="button" id="createRoomBtn" class="primary-cta small">Create Room</button>
+              </div>
+
+              <div class="online-action-box">
+                <h4>Join a Room</h4>
+                <p>Enter a room code shared by your friend.</p>
+                <input type="text" id="joinRoomCodeInput" class="text-input code-input" maxlength="8" placeholder="ROOM CODE" />
+                <button type="button" id="joinRoomBtn" class="secondary-cta small">Join Room</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Waiting Room -->
+          <div id="waitingRoom" class="waiting-room hidden">
+            <div class="room-code-bar">
+              <div>
+                <span class="field-label">ROOM CODE</span>
+                <div class="room-code-value" id="displayRoomCode">------</div>
+              </div>
+              <div class="room-code-actions">
+                <button type="button" class="ghost-btn" id="copyInviteLinkBtn">🔗 Invite Link</button>
+                <button type="button" class="ghost-btn" id="copyRoomCodeBtn">📋 Code</button>
+                <button type="button" class="ghost-btn danger" id="leaveRoomBtn">Leave</button>
+              </div>
+            </div>
+
+            <div class="waiting-players" id="waitingPlayersList"></div>
+
+            <div class="waiting-footer">
+              <p class="waiting-hint" id="waitingHint">Open another browser tab & join with this code, or fill empty seats with AI bots.</p>
+              <div class="waiting-btns">
+                <button type="button" class="secondary-cta small" id="fillBotsBtn">🤖 Fill Empty with AI</button>
+                <button type="button" class="primary-cta small" id="startOnlineMatchBtn">🚀 Start Online Match</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== GAMEPLAY VIEW ==================== -->
+    <main id="gameView" class="game-view hidden">
+      <!-- Left / Center: Ludo Board -->
+      <section class="board-stage">
+        <div class="board-frame">
+          <div id="ludoBoard" class="ludo-board" aria-label="Ludo Game Board">
+            <!-- 15x15 Grid Cells + Home Bases + Center Goal generated by JS -->
+            <div id="boardCellsLayer" class="board-cells-layer"></div>
+            <div id="tokensLayer" class="tokens-layer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: HUD, Players, 3D Dice, Chat/Log -->
+      <aside class="hud-panel">
+        <!-- Players Roster -->
+        <div class="players-grid" id="hudPlayersGrid"></div>
+
+        <!-- Dice & Turn Control Box -->
+        <div class="dice-station" id="diceStation">
+          <div class="turn-header">
+            <span class="turn-badge" id="turnBadge">RED'S TURN</span>
+            <span class="dice-hint" id="turnPrompt">Tap dice or press Space</span>
+          </div>
+
+          <div class="dice-arena">
+            <button id="rollDiceBtn" class="dice-trigger" type="button" aria-label="Roll Dice">
+              <div class="cube-scene">
+                <div class="dice-cube" id="diceCube">
+                  <div class="cube-face face-1"><span class="pip center"></span></div>
+                  <div class="cube-face face-2"><span class="pip tl"></span><span class="pip br"></span></div>
+                  <div class="cube-face face-3"><span class="pip tl"></span><span class="pip center"></span><span class="pip br"></span></div>
+                  <div class="cube-face face-4"><span class="pip tl"></span><span class="pip tr"></span><span class="pip bl"></span><span class="pip br"></span></div>
+                  <div class="cube-face face-5"><span class="pip tl"></span><span class="pip tr"></span><span class="pip center"></span><span class="pip bl"></span><span class="pip br"></span></div>
+                  <div class="cube-face face-6"><span class="pip tl"></span><span class="pip tr"></span><span class="pip ml"></span><span class="pip mr"></span><span class="pip bl"></span><span class="pip br"></span></div>
+                </div>
+              </div>
+            </button>
+
+            <div class="roll-meta">
+              <div class="roll-number" id="rollNumberDisplay">-</div>
+              <button id="rollActionBtn" class="primary-cta compact-cta" type="button">Roll Dice</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Match Log & Online Chat -->
+        <div class="feed-card">
+          <div class="feed-header">
+            <span>📜 Match Feed</span>
+            <div class="quick-emojis" id="quickEmojis">
+              <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
+              <button type="button" class="emoji-btn" data-emoji="🔥">🔥</button>
+              <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
+              <button type="button" class="emoji-btn" data-emoji="😱">😱</button>
+            </div>
+          </div>
+          <ul id="matchLog" class="match-log"></ul>
+          <form id="chatForm" class="chat-form hidden">
+            <input type="text" id="chatInput" class="text-input" maxlength="80" placeholder="Send message to room..." />
+            <button type="submit" class="send-btn">Send</button>
+          </form>
+        </div>
+
+        <div class="hud-footer-actions">
+          <button id="restartMatchBtn" class="ghost-btn" type="button">🔄 Restart</button>
+          <button id="rulesModalBtn" class="ghost-btn" type="button">📖 Rules</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== VICTORY MODAL ==================== -->
+  <div id="victoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card victory-card">
+      <div class="trophy-icon">🏆</div>
+      <span class="panel-kicker">MATCH COMPLETE</span>
+      <h2 id="winnerHeading">Red Wins!</h2>
+      <p id="winnerSubtext">All 4 tokens safely reached home.</p>
+      <div id="rankingsList" class="rankings-list"></div>
+      <div class="modal-actions">
+        <button id="playAgainBtn" class="primary-cta" type="button">🎲 Play Again</button>
+        <button id="victoryLobbyBtn" class="secondary-cta" type="button">🏠 Back to Lobby</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RULES MODAL ==================== -->
+  <div id="rulesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="panel-header">
+        <h3>Official Ludo Rules</h3>
+        <button class="ghost-btn" data-close-modal="rulesModal" type="button">✕</button>
+      </div>
+      <ul class="rules-list">
+        <li><strong>Start:</strong> Roll a <strong>6</strong> to bring a token out of its home yard onto your colored start square.</li>
+        <li><strong>Bonus Roll:</strong> Rolling a <strong>6</strong>, capturing an opponent token, or getting a token into the center Home grants an extra roll!</li>
+        <li><strong>Three 6s Rule:</strong> Rolling three 6s in a row forfeits that turn (configurable before match).</li>
+        <li><strong>Capture:</strong> Landing on an opponent's token sends it back to their home yard — unless they are on a ★ Safe Star or colored Start tile.</li>
+        <li><strong>Winning:</strong> Move all 4 tokens around the board, up your colored home stretch, and land in the center triangle by exact count.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ==================== BACKEND CONFIG MODAL ==================== -->
+  <div id="backendModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide">
+      <div class="panel-header">
+        <div>
+          <span class="panel-kicker">ONLINE INFRASTRUCTURE</span>
+          <h3>Backend Server Configuration</h3>
+        </div>
+        <button class="ghost-btn" data-close-modal="backendModal" type="button">✕</button>
+      </div>
+
+      <p class="modal-desc">
+        <strong>Firebase Realtime Database (Recommended):</strong> Paste your free Firebase RTDB URL to play across any mobile/Wi-Fi network. Or leave blank to use <strong>Free P2P (PeerJS)</strong>.
+      </p>
+
+      <div class="form-row">
+        <label class="field-label" for="firebaseUrlInput">Firebase Realtime Database URL (Free Spark Plan)</label>
+        <input type="url" id="firebaseUrlInput" class="text-input" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+      </div>
+
+      <div class="form-row">
+        <label class="field-label" for="wsUrlInput">OR Custom WebSocket Server URL (Optional)</label>
+        <input type="url" id="wsUrlInput" class="text-input" placeholder="ws://localhost:8080" />
+      </div>
+
+      <div class="backend-spec-box">
+        <h4>Firebase Quick Setup (100% Free):</h4>
+        <ul>
+          <li>Go to <strong>console.firebase.google.com</strong> → Create project → <strong>Build → Realtime Database → Create Database</strong> (Start in <strong>Test Mode</strong>).</li>
+          <li>Copy the Database URL (ends with <code>.firebaseio.com</code> or <code>.firebasedatabase.app</code>) and paste above.</li>
+          <li>When you copy the <strong>Invite Link</strong>, your Firebase URL is auto-included so friends join in 1 click!</li>
+        </ul>
+      </div>
+
+      <div class="modal-actions">
+        <button id="saveBackendBtn" class="primary-cta" type="button">Save & Connect</button>
+        <button id="clearBackendBtn" class="secondary-cta" type="button">Use Free P2P Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
